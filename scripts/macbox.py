@@ -18,6 +18,7 @@ import sys
 import tempfile
 
 from engine import engine_path, ensure_engine, read_lock, verify_engine
+from prepare_runtime import prepare_runtime
 from runtime import environment, import_runtime, stage_dlls, validate_runtime
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -182,9 +183,10 @@ def parser():
     cli.add_argument("--home", type=Path, default=Path(os.environ.get("MACBOX_HOME", DEFAULT_HOME)))
     cli.add_argument("--version", action="version", version="MacBox 0.1")
     sub = cli.add_subparsers(dest="command", required=True)
-    setup = sub.add_parser("setup", help="Fetch pinned source and import a compatible local runtime")
+    setup = sub.add_parser("setup", help="Fetch pinned source and prepare a compatible local runtime")
     for name in ("wine", "toolchain", "dxc", "game", "state-from"):
         setup.add_argument("--" + name, type=Path)
+    setup.add_argument("--gptk", type=Path, help="Build the runtime using Apple's Game Porting Toolkit DMG")
     sub.add_parser("doctor", help="Check installation without building or launching")
     sub.add_parser("build", help="Build the pinned Windows release with D3DMetal's helper")
     run = sub.add_parser("run", help="Launch with the measured MacBox profile")
@@ -240,10 +242,14 @@ def main(argv=None):
             if args.game:
                 config["game"] = str(game_path(args.game))
             supplied = (args.wine, args.toolchain, args.dxc)
+            if args.gptk and any(supplied):
+                raise RuntimeError("Use --gptk or the three prepared runtime paths")
             if any(supplied) and not all(supplied):
                 raise RuntimeError("Supply --wine, --toolchain and --dxc together.")
             engine = ensure_engine(state, lock)
-            if all(supplied):
+            if args.gptk:
+                prepare_runtime(state, engine, lock, args.gptk)
+            elif all(supplied):
                 import_runtime(state, *[p.expanduser().resolve() for p in supplied], lock)
             require_ready(state, engine, lock)
             if args.state_from:
