@@ -50,6 +50,10 @@ Clone MacBox and install the build tools. Download Apple's **Game Porting Toolki
 4.0 beta 3** from [Apple Developer Downloads](https://developer.apple.com/download/all/?q=game%20porting%20toolkit).
 Provide the disk image and the folder containing your game executable.
 
+**Fresh installs are currently blocked at the engine fetch.** GitHub disabled
+the pinned Halfwave repository on December 1, 2026. MacBox can still verify and
+use an existing local checkout. [GitHub takedown notice](https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-10.md)
+
 ```sh
 git clone https://github.com/aykhanium/MacBox.git
 cd MacBox
@@ -94,6 +98,8 @@ The selected starting profile is **Series X, 1920×1080 output, render scale 0.5
 Automatic Enter presses are disabled. These are launch settings; the engine
 source remains unchanged. This is not a claim of identical performance across
 machines, dependency versions or saved games.
+
+Use `./macbox run --console series-s` to select the Series S profile.
 
 Environment overrides such as `VICTORY_OUTPUT`, `VICTORY_RENDER_SCALE`,
 `VICTORY_LOG` and `VICTORY_KEYS` are honored, including empty values. Use

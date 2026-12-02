@@ -72,6 +72,21 @@ on the game build. A successful patch count confirms installation of the
 workaround. Loading through the same scene is the test of whether it helped.
 [Upstream Rosetta diagnosis](https://github.com/pragyaangaur/VIctory-macOS/issues/144)
 
+If crashes move between different vector stores, the pinned Halfwave checkout
+can generate a broader workaround with `cargo xtask wide-stores`. Use the
+cached DLL from the first `image mapped` line in the run log, which names
+the main game image. Use the resulting list with the same game build.
+
+```sh
+state="$HOME/Library/Application Support/MacBox"
+engine="$state/sources/halfwave-0351832aa7261733676bac721b9c564214d4b01b"
+image="/absolute/path/to/the/cached/main-game-image.dll"
+sites="$state/cache/rosetta-wide-stores.txt"
+(cd "$engine" && cargo xtask wide-stores "$image") > "$sites"
+wide_path="$(python3 -c 'import sys; print("Z:" + sys.argv[1].replace("/", chr(92)))' "$sites")"
+VICTORY_PATCH_WIDE="$wide_path" VICTORY_OUTPUT=1280x720 ./macbox run --console series-s
+```
+
 If a run is too slow, `VICTORY_OUTPUT=1280x720 ./macbox run` reduces the
 requested output size. Menu frame rates say little about performance after
 the world loads.
