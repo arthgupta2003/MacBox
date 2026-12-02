@@ -42,6 +42,13 @@ If you already have a compatible runtime, provide its directories directly.
   launch commands with the same `MACBOX_HOME` pointing at a new directory
   outside the repository. The original installation stays available.
 
+## Wine file access
+
+In a default Wine prefix, drive `Z:` maps to the Mac's root directory. A
+Windows process can access files subject to the macOS user's permissions.
+Using a separate `MACBOX_HOME` separates MacBox's state and caches. It
+does not sandbox the process.
+
 ## Connected controller with no game input
 
 macOS can show the controller as connected while Wine's XInput sees zero

@@ -54,10 +54,14 @@ Provide the disk image and the folder containing your game executable.
 the pinned Halfwave repository on December 1, 2026. MacBox can still verify and
 use an existing local checkout. [GitHub takedown notice](https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-10.md)
 
+Install Apple's command-line tools with `xcode-select --install` and Rosetta
+with `softwareupdate --install-rosetta` if either is missing.
+
 ```sh
 git clone https://github.com/aykhanium/MacBox.git
 cd MacBox
-brew install llvm lld mingw-w64 bison flex pkgconf
+brew install rustup llvm lld mingw-w64 bison flex pkgconf
+export PATH="$(brew --prefix rustup)/bin:$PATH"
 rustup toolchain install 1.98.1 --profile minimal
 rustup target add --toolchain 1.98.1 x86_64-pc-windows-gnullvm
 ./macbox setup \
